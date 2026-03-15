@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}El Bajón Feliz 🥪{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --rojo:     #E63946;
+      --amarillo: #F4D03F;
+      --verde:    #2ECC71;
+      --oscuro:   #1A1A2E;
+      --gris:     #F8F9FA;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: 'Nunito', sans-serif; background: var(--gris); color: var(--oscuro); }
+
+    /* ── NAVBAR ── */
+    .navbar { background: var(--oscuro); border-bottom: 4px solid var(--amarillo); }
+    .navbar-brand { font-family: 'Bangers', cursive; font-size: 2rem; color: var(--amarillo) !important; letter-spacing: 2px; }
+    .navbar-brand span { color: var(--rojo); }
+    .nav-link { color: #fff !important; font-weight: 700; transition: color .2s; }
+    .nav-link:hover { color: var(--amarillo) !important; }
+
+    /* ── BANNER ── */
+    .hero-banner {
+      background: linear-gradient(135deg, var(--oscuro) 0%, #16213e 60%, #0f3460 100%);
+      padding: 80px 0 60px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-banner::before {
+      content: '🥪🍔🥪🍔🥪🍔🥪🍔🥪🍔';
+      position: absolute; top: 10px; left: 0; right: 0;
+      font-size: 2rem; opacity: .08; letter-spacing: 10px;
+    }
+    .hero-title {
+      font-family: 'Bangers', cursive;
+      font-size: clamp(3rem, 8vw, 6rem);
+      color: var(--amarillo);
+      text-shadow: 4px 4px 0 var(--rojo);
+      letter-spacing: 4px;
+      margin: 0;
+    }
+    .hero-sub {
+      font-size: 1.3rem; color: #fff; font-weight: 700; margin-top: 10px;
+    }
+    .hero-cta {
+      display: inline-block; margin-top: 25px;
+      background: var(--rojo); color: #fff;
+      font-size: 1.2rem; font-weight: 900; padding: 14px 40px;
+      border-radius: 50px; text-decoration: none;
+      box-shadow: 0 6px 20px rgba(230,57,70,.5);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .hero-cta:hover { transform: scale(1.06); box-shadow: 0 10px 28px rgba(230,57,70,.7); color:#fff; }
+
+    /* ── OFERTA DEL DÍA ── */
+    .oferta-banner {
+      background: linear-gradient(90deg, var(--rojo), var(--amarillo), var(--rojo));
+      background-size: 200% auto;
+      animation: shine 3s linear infinite;
+      color: var(--oscuro); font-weight: 900;
+      text-align: center; padding: 14px;
+      font-size: 1.25rem; letter-spacing: 1px;
+    }
+    @keyframes shine { to { background-position: 200% center; } }
+    .oferta-banner span { font-size: 1.5rem; }
+
+    /* ── SECCIÓN TÍTULOS ── */
+    .seccion-titulo {
+      font-family: 'Bangers', cursive;
+      font-size: 2.4rem;
+      color: var(--rojo);
+      letter-spacing: 2px;
+      border-bottom: 4px solid var(--amarillo);
+      display: inline-block;
+      margin-bottom: 30px;
+    }
+
+    /* ── CARD SANDWICH ── */
+    .card-sandwich {
+      border: none;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 4px 18px rgba(0,0,0,.1);
+      transition: transform .25s, box-shadow .25s;
+      background: #fff;
+    }
+    .card-sandwich:hover { transform: translateY(-8px); box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+    .card-sandwich .card-img-top { height: 200px; object-fit: cover; }
+    .card-sandwich .card-title { font-weight: 900; font-size: 1.1rem; }
+    .card-sandwich .precio { color: var(--verde); font-size: 1.3rem; font-weight: 900; }
+    .badge-oferta {
+      position: absolute; top: 12px; left: 12px;
+      background: var(--rojo); color: #fff;
+      font-weight: 900; font-size: .8rem;
+      padding: 5px 12px; border-radius: 50px;
+    }
+
+    /* ── COMBO BANNER ── */
+    .combo-banner {
+      background: linear-gradient(135deg, #f39c12, #e74c3c);
+      border-radius: 16px;
+      padding: 18px 24px;
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.1rem;
+      text-align: center;
+      margin-bottom: 30px;
+      box-shadow: 0 4px 18px rgba(243,156,18,.4);
+    }
+    .combo-banner span { font-size: 1.5rem; }
+
+    /* ── BTN PRINCIPAL ── */
+    .btn-bajon {
+      background: var(--rojo); color: #fff; font-weight: 900;
+      border-radius: 50px; border: none; padding: 8px 24px;
+      transition: background .2s, transform .2s;
+    }
+    .btn-bajon:hover { background: #c0392b; color: #fff; transform: scale(1.05); }
+
+    .btn-outline-bajon {
+      border: 2px solid var(--rojo); color: var(--rojo); font-weight: 900;
+      border-radius: 50px; padding: 8px 24px; background: transparent;
+      transition: all .2s;
+    }
+    .btn-outline-bajon:hover { background: var(--rojo); color: #fff; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--oscuro); color: #aaa;
+      text-align: center; padding: 30px 0;
+      border-top: 4px solid var(--amarillo);
+      margin-top: 60px;
+    }
+    footer strong { color: var(--amarillo); }
+
+    /* ── FORMS ── */
+    .form-card {
+      background: #fff; border-radius: 18px;
+      padding: 40px; box-shadow: 0 4px 24px rgba(0,0,0,.08);
+      max-width: 600px; margin: 0 auto;
+    }
+    .form-label { font-weight: 700; }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--rojo);
+      box-shadow: 0 0 0 3px rgba(230,57,70,.2);
+    }
+
+    /* ── ALERTS ── */
+    .alert-bajon { background: var(--amarillo); color: var(--oscuro); font-weight: 700; border: none; border-radius: 12px; }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'index' %}">🥪 El Bajón <span>Feliz</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto gap-2">
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'sandwiches_list' %}">🥪 Sandwiches</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'sandwich_personalizado' %}">🎨 Arma tu sandwich aquí</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link btn btn-bajon px-3 ms-2" href="{% url 'pedido_create' %}">🛒 Pedir ahora</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- OFERTA DEL DÍA -->
+<div class="oferta-banner">
+  🔥 <span>¡OFERTA DEL DÍA!</span> — El Completo Italiano al <strong>30% de descuento</strong> hasta las 20:00 hrs 🔥
+</div>
+
+{% block hero %}{% endblock %}
+
+<!-- CONTENIDO -->
+<main class="container my-5">
+  {% if messages %}
+    {% for msg in messages %}
+      <div class="alert alert-bajon alert-dismissible fade show" role="alert">
+        {{ msg }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <p>🥪 <strong>El Bajón Feliz</strong> — Hecho con amor y mostaza en Chile 🇨🇱</p>
+  <p style="font-size:.85rem">¿Hambre a las 3 AM? Nosotros igual, pero este sistema cierra a las 23:59 po' 😅</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

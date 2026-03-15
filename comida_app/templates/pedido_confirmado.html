@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}¡Pedido Confirmado! — El Bajón Feliz{% endblock %}
+
+{% block extra_css %}
+<style>
+  @keyframes bounceIn {
+    0%   { transform: scale(0.3); opacity: 0; }
+    50%  { transform: scale(1.1); }
+    70%  { transform: scale(0.9); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .emoji-grande {
+    font-size: 5rem;
+    animation: bounceIn .8s ease;
+    display: block;
+  }
+  .ticket {
+    background: #fff;
+    border-radius: 18px;
+    padding: 40px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.1);
+    max-width: 550px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+  }
+  .ticket::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 8px;
+    background: linear-gradient(90deg, var(--rojo), var(--amarillo), var(--verde));
+  }
+  .ticket-row {
+    display: flex; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px dashed #eee;
+    font-size: .95rem;
+  }
+  .ticket-row:last-child { border-bottom: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="text-center mb-4">
+  <span class="emoji-grande">🎉</span>
+  <h2 class="seccion-titulo mt-3">¡Pedido Confirmado!</h2>
+  <p class="fs-5 text-muted fw-bold">
+    ¡Bacán! Tu pedido está en camino 🚀<br>
+    Pronto te contactamos al <strong>{{ object.cliente.telefono }}</strong>
+  </p>
+</div>
+
+<div class="ticket">
+  <h5 class="fw-bold mb-3 text-center" style="font-family:'Bangers',cursive; font-size:1.6rem; color:var(--rojo);">
+    🧾 Pedido #{{ object.pk }}
+  </h5>
+
+  <!-- Datos cliente -->
+  <div class="ticket-row">
+    <span class="text-muted">👤 Nombre</span>
+    <span class="fw-bold">{{ object.cliente.nombre }}</span>
+  </div>
+  <div class="ticket-row">
+    <span class="text-muted">📍 Dirección</span>
+    <span class="fw-bold">{{ object.cliente.direccion }}</span>
+  </div>
+  <div class="ticket-row">
+    <span class="text-muted">📱 Teléfono</span>
+    <span class="fw-bold">{{ object.cliente.telefono }}</span>
+  </div>
+  <div class="ticket-row">
+    <span class="text-muted">🕐 Hora</span>
+    <span class="fw-bold">{{ object.created_at|date:"d/m/Y H:i" }} hrs</span>
+  </div>
+
+  <hr/>
+
+  <!-- Ítems -->
+  {% for item in object.items.all %}
+  <div class="ticket-row">
+    <span>
+      {% if item.sandwich %}
+        {{ item.cantidad }}x {{ item.sandwich.nombre }}
+      {% else %}
+        {{ item.cantidad }}x Sandwich Personalizado
+      {% endif %}
+    </span>
+    <span class="fw-bold" style="color:var(--verde)">${{ item.total_por_fila }}</span>
+  </div>
+  {% endfor %}
+
+  <hr/>
+
+  <!-- Total -->
+  <div class="d-flex justify-content-between align-items-center mt-2">
+    <span class="fw-bold fs-5">TOTAL PAGADO:</span>
+    <span class="fw-bold fs-3" style="color:var(--verde)">${{ object.total }}</span>
+  </div>
+
+  <div class="text-center mt-4 p-3 rounded-3" style="background:#f8f9fa;">
+    🍟 + 🥤 <strong>papas fritas y bebida o jugo</strong> incluidos (solo si son sandwiches de la casa)
+  </div>
+</div>
+
+<div class="text-center mt-5">
+  <a href="{% url 'index' %}" class="btn btn-bajon btn-lg px-5">
+    🏠 Volver al inicio
+  </a>
+</div>
+{% endblock %}

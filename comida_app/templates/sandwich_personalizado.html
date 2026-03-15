@@ -1,0 +1,334 @@
+{% extends 'base.html' %}
+{% block title %}Arma tu Sandwich — El Bajón Feliz{% endblock %}
+
+{% block extra_css %}
+<style>
+  .paso {
+    background: #fff;
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 18px rgba(0,0,0,.07);
+    border-left: 6px solid var(--amarillo);
+  }
+  .paso h5 {
+    font-family: 'Bangers', cursive;
+    font-size: 1.6rem;
+    color: var(--rojo);
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .paso-num {
+    display: inline-flex;
+    align-items: center; justify-content: center;
+    width: 36px; height: 36px;
+    background: var(--rojo); color: #fff;
+    border-radius: 50%; font-weight: 900;
+    margin-right: 10px; font-size: 1rem;
+  }
+  .opcion-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .opcion-label {
+    display: block;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+    text-align: center;
+    font-weight: 700;
+    transition: all .2s;
+    font-size: .95rem;
+  }
+  .opcion-label:hover { border-color: var(--rojo); background: #fff5f5; }
+  input[type="radio"]:checked + .opcion-label,
+  input[type="checkbox"]:checked + .opcion-label {
+    border-color: var(--rojo);
+    background: var(--rojo);
+    color: #fff;
+  }
+  .opcion-input { display: none; }
+  .precio-tag {
+    display: block; font-size: .8rem;
+    font-weight: 400; color: var(--verde); margin-top: 4px;
+  }
+  input[type="radio"]:checked + .opcion-label .precio-tag,
+  input[type="checkbox"]:checked + .opcion-label .precio-tag { color: #fff; }
+
+  /* Resumen sticky */
+  .precio-resumen {
+    position: sticky; top: 80px;
+    background: var(--oscuro); color: #fff;
+    border-radius: 18px; padding: 24px;
+  }
+  .precio-resumen h5 {
+    font-family: 'Bangers', cursive;
+    font-size: 1.5rem; color: var(--amarillo); letter-spacing: 1px;
+  }
+  .precio-total { font-size: 2.5rem; font-weight: 900; color: var(--verde); }
+
+  /* Lista ingredientes seleccionados */
+  .ing-item {
+    display: flex; justify-content: space-between;
+    align-items: center; padding: 6px 0;
+    border-bottom: 1px solid #333; font-size: .9rem;
+  }
+  .ing-item:last-child { border-bottom: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="text-center mb-4">
+  <h2 class="seccion-titulo">🥪 Arma tu Sandwich</h2>
+  <p class="text-muted fw-bold">¡Tú mandas! Elige cada ingrediente a tu gusto po 😎</p>
+</div>
+
+<div class="row g-4">
+  <!-- FORMULARIO -->
+  <div class="col-lg-8">
+    <form method="post" id="formPersonalizado">
+      {% csrf_token %}
+
+      <!-- PASO 1: PAN -->
+      <div class="paso">
+        <h5><span class="paso-num">1</span> Elige tu Pan</h5>
+        <div class="opcion-grid">
+          {% for ing in form.pan.field.queryset %}
+          <div>
+            <input class="opcion-input" type="radio" name="pan" id="pan_{{ ing.pk }}"
+                   value="{{ ing.pk }}" onchange="calcularPrecio()"
+                   data-precio="{{ ing.precio }}" data-nombre="{{ ing.nombre }}" data-tipo="pan"/>
+            <label class="opcion-label" for="pan_{{ ing.pk }}">
+              🍞 {{ ing.nombre }}
+              <span class="precio-tag">+${{ ing.precio }}</span>
+            </label>
+          </div>
+          {% empty %}
+            <p class="text-muted">No hay panes disponibles aún.</p>
+          {% endfor %}
+        </div>
+        {% if form.pan.errors %}<div class="text-danger small mt-2">{{ form.pan.errors }}</div>{% endif %}
+      </div>
+
+      <!-- PASO 2: PROTEÍNA -->
+      <div class="paso">
+        <h5><span class="paso-num">2</span> Elige tu Proteína</h5>
+        <div class="opcion-grid">
+          {% for ing in form.proteina.field.queryset %}
+          <div>
+            <input class="opcion-input" type="radio" name="proteina" id="prot_{{ ing.pk }}"
+                   value="{{ ing.pk }}" onchange="calcularPrecio()"
+                   data-precio="{{ ing.precio }}" data-nombre="{{ ing.nombre }}" data-tipo="proteina"/>
+            <label class="opcion-label" for="prot_{{ ing.pk }}">
+              🥩 {{ ing.nombre }}
+              <span class="precio-tag">+${{ ing.precio }}</span>
+            </label>
+          </div>
+          {% empty %}
+            <p class="text-muted">No hay proteínas disponibles aún.</p>
+          {% endfor %}
+        </div>
+        {% if form.proteina.errors %}<div class="text-danger small mt-2">{{ form.proteina.errors }}</div>{% endif %}
+      </div>
+
+      <!-- PASO 3: VEGETALES -->
+      <div class="paso">
+        <h5><span class="paso-num">3</span> Elige tus Vegetales <small style="font-size:1rem;color:#888">(opcional)</small></h5>
+        <div class="opcion-grid">
+          {% for ing in form.vegetales.field.queryset %}
+          <div>
+            <input class="opcion-input" type="checkbox" name="vegetales" id="veg_{{ ing.pk }}"
+                   value="{{ ing.pk }}" onchange="calcularPrecio()"
+                   data-precio="{{ ing.precio }}" data-nombre="{{ ing.nombre }}" data-tipo="vegetal"/>
+            <label class="opcion-label" for="veg_{{ ing.pk }}">
+              🥬 {{ ing.nombre }}
+              <span class="precio-tag">+${{ ing.precio }}</span>
+            </label>
+          </div>
+          {% empty %}
+            <p class="text-muted">No hay vegetales disponibles aún.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- PASO 4: SALSAS -->
+      <div class="paso">
+        <h5><span class="paso-num">4</span> Elige tus Salsas <small style="font-size:1rem;color:#888">(opcional)</small></h5>
+        <div class="opcion-grid">
+          {% for ing in form.salsas.field.queryset %}
+          <div>
+            <input class="opcion-input" type="checkbox" name="salsas" id="salsa_{{ ing.pk }}"
+                   value="{{ ing.pk }}" onchange="calcularPrecio()"
+                   data-precio="{{ ing.precio }}" data-nombre="{{ ing.nombre }}" data-tipo="salsa"/>
+            <label class="opcion-label" for="salsa_{{ ing.pk }}">
+              🥫 {{ ing.nombre }}
+              <span class="precio-tag">+${{ ing.precio }}</span>
+            </label>
+          </div>
+          {% empty %}
+            <p class="text-muted">No hay salsas disponibles aún.</p>
+          {% endfor %}
+        </div>
+      </div>
+      <!-- PASO 5: Queso -->
+      <div class="paso">
+        <h5><span class="paso-num">5</span> Elige si quieres Queso <small style="font-size:1rem;color:#888">(opcional)</small></h5>
+        <div class="opcion-grid">
+          {% for ing in form.queso.field.queryset %}
+          <div>
+            <input class="opcion-input" type="checkbox" name="queso" id="queso_{{ ing.pk }}"
+                   value="{{ ing.pk }}" onchange="calcularPrecio()"
+                   data-precio="{{ ing.precio }}" data-nombre="{{ ing.nombre }}" data-tipo="queso"/>
+            <label class="opcion-label" for="queso_{{ ing.pk }}">
+              🥫 {{ ing.nombre }}
+              <span class="precio-tag">+${{ ing.precio }}</span>
+            </label>
+          </div>
+          {% empty %}
+            <p class="text-muted">No hay queso disponible.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- PASO 6: CANTIDAD Y OBSERVACIÓN -->
+      <div class="paso">
+        <h5><span class="paso-num">6</span> Cantidad y Observaciones</h5>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label fw-bold">Cantidad</label>
+            <div class="input-group">
+              <button type="button" class="btn btn-outline-secondary" onclick="cambiarCantidad(-1)">−</button>
+              <input type="number" name="cantidad" class="form-control text-center fw-bold"
+                     value="1" min="1" max="20" onchange="calcularPrecio()" id="cantidad"/>
+              <button type="button" class="btn btn-outline-secondary" onclick="cambiarCantidad(1)">+</button>
+            </div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label fw-bold">¿Algo especial? 📝</label>
+            <input type="text" name="observacion" class="form-control"
+                   placeholder="Ej: sin cebolla, más picante, etc."/>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-grid gap-2">
+        <button type="submit" class="btn btn-bajon btn-lg py-3" id="btnAgregar">
+          ➕ Agregar al pedido
+        </button>
+        <a href="javascript:history.back()" class="btn btn-outline-bajon">← Volver</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- RESUMEN DE PRECIO -->
+  <div class="col-lg-4">
+    <div class="precio-resumen">
+      <h5>🧾 Tu Sandwich</h5>
+      <hr style="border-color:#444"/>
+
+      <!-- Lista de ingredientes elegidos -->
+      <div id="resumenIngredientes" class="mb-3">
+        <p class="text-muted small">Ve eligiendo ingredientes...</p>
+      </div>
+
+      <hr style="border-color:#444"/>
+
+      <!-- Precio unitario -->
+      <div class="d-flex justify-content-between mb-1">
+        <span style="color:#aaa">Precio unitario:</span>
+        <span id="precioUnitario" class="fw-bold">$0</span>
+      </div>
+
+      <!-- Cantidad -->
+      <div class="d-flex justify-content-between mb-2">
+        <span style="color:#aaa">Cantidad:</span>
+        <span id="cantidadDisplay" class="fw-bold">1</span>
+      </div>
+
+      <hr style="border-color:#444"/>
+
+      <!-- Total -->
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="fw-bold fs-5">TOTAL:</span>
+        <span class="precio-total" id="precioTotal">$0</span>
+      </div>
+
+      <div class="mt-3 p-2 rounded-3 text-center" style="background:#ffffff15; font-size:.85rem;">
+        🍟 + 🥤 <strong>incluidos</strong> en sandwiches de la casa
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const iconos = { pan: '🍞', proteina: '🥩', vegetal: '🥬', salsa: '🥫' ,queso: '🧀'};
+
+  function calcularPrecio() {
+    let total = 0;
+    let items = [];
+
+    // Pan (radio)
+    const pan = document.querySelector('input[name="pan"]:checked');
+    if (pan) {
+      total += parseFloat(pan.dataset.precio || 0);
+      items.push({ nombre: pan.dataset.nombre, precio: pan.dataset.precio, tipo: 'pan' });
+    }
+
+    // Proteína (radio)
+    const prot = document.querySelector('input[name="proteina"]:checked');
+    if (prot) {
+      total += parseFloat(prot.dataset.precio || 0);
+      items.push({ nombre: prot.dataset.nombre, precio: prot.dataset.precio, tipo: 'proteina' });
+    }
+
+    // Vegetales (checkbox)
+    document.querySelectorAll('input[name="vegetales"]:checked').forEach(v => {
+      total += parseFloat(v.dataset.precio || 0);
+      items.push({ nombre: v.dataset.nombre, precio: v.dataset.precio, tipo: 'vegetal' });
+    });
+
+    // Salsas (checkbox)
+    document.querySelectorAll('input[name="salsas"]:checked').forEach(s => {
+      total += parseFloat(s.dataset.precio || 0);
+      items.push({ nombre: s.dataset.nombre, precio: s.dataset.precio, tipo: 'salsa' });
+    });
+
+        // Queso (checkbox)
+    document.querySelectorAll('input[name="queso"]:checked').forEach(s => {
+      total += parseFloat(s.dataset.precio || 0);
+      items.push({ nombre: s.dataset.nombre, precio: s.dataset.precio, tipo: 'queso' });
+    });
+
+    const cantidad = parseInt(document.getElementById('cantidad').value) || 1;
+
+    // Actualizar displays
+    document.getElementById('precioUnitario').textContent = '$' + total.toLocaleString('es-CL');
+    document.getElementById('precioTotal').textContent = '$' + (total * cantidad).toLocaleString('es-CL');
+    document.getElementById('cantidadDisplay').textContent = cantidad;
+
+    // Actualizar lista ingredientes
+    const resumenEl = document.getElementById('resumenIngredientes');
+    if (items.length > 0) {
+      resumenEl.innerHTML = items.map(i =>
+        `<div class="ing-item">
+          <span>${iconos[i.tipo]} ${i.nombre}</span>
+          <span style="color:var(--verde)">+$${parseFloat(i.precio).toLocaleString('es-CL')}</span>
+        </div>`
+      ).join('');
+    } else {
+      resumenEl.innerHTML = '<p class="text-muted small">Ve eligiendo ingredientes...</p>';
+    }
+  }
+
+  function cambiarCantidad(delta) {
+    const input = document.getElementById('cantidad');
+    const nueva = Math.max(1, Math.min(20, parseInt(input.value || 1) + delta));
+    input.value = nueva;
+    calcularPrecio();
+  }
+</script>
+{% endblock %}

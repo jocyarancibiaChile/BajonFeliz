@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Tu Pedido — El Bajón Feliz{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="form-card">
+      <div class="text-center mb-4">
+        <p style="font-size:3rem">🛵</p>
+        <h2 class="seccion-titulo">¿A dónde te lo mandamos?</h2>
+        <p class="text-muted">Rellena tus datos y en un ratito tienes tu bajón en la puerta 🤤</p>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label">👤 Nombre completo</label>
+          <input type="text" name="nombre" class="form-control form-control-lg"
+                 placeholder="Tu nombre completo" required
+                 value="{{ form.nombre.value|default:'' }}"/>
+          {% if form.nombre.errors %}
+            <div class="text-danger small mt-1">{{ form.nombre.errors }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">📱 Teléfono</label>
+          <input type="text" name="telefono" class="form-control form-control-lg"
+                 placeholder="+56 9 1234 5678" required
+                 value="{{ form.telefono.value|default:'' }}"/>
+          {% if form.telefono.errors %}
+            <div class="text-danger small mt-1">{{ form.telefono.errors }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">📍 Dirección de envío</label>
+          <input type="text" name="direccion" class="form-control form-control-lg"
+                 placeholder="Calle, número, depto, comuna" required
+                 value="{{ form.direccion.value|default:'' }}"/>
+          {% if form.direccion.errors %}
+            <div class="text-danger small mt-1">{{ form.direccion.errors }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">📧 Email</label>
+          <input type="email" name="email" class="form-control form-control-lg"
+                 placeholder="correo@ejemplo.com" required
+                 value="{{ form.email.value|default:'' }}"/>
+          {% if form.email.errors %}
+            <div class="text-danger small mt-1">{{ form.email.errors }}</div>
+          {% endif %}
+        </div>
+
+        <div class="d-grid gap-2 mt-4">
+          <button type="submit" class="btn btn-bajon btn-lg py-3">
+            🔥 ¡Confirmar y armar mi pedido!
+          </button>
+          <a href="{% url 'index' %}" class="btn btn-outline-bajon">← Volver al menú</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

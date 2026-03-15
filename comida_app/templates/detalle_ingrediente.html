@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{{ object.nombre }} — El Bajón Feliz{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h2 class="seccion-titulo">🧀 {{ object.nombre }}</h2>
+  <ul class="list-group list-group-flush mb-4">
+    <li class="list-group-item"><strong>Categoría:</strong> {{ object.categoria }}</li>
+    <li class="list-group-item"><strong>Precio:</strong> <span style="color:var(--verde)">${{ object.precio }}</span></li>
+  </ul>
+  <div class="d-flex gap-3">
+    <a href="{% url 'ingredientes_update' object.pk %}" class="btn btn-bajon">✏️ Editar</a>
+    <a href="{% url 'ingredientes_delete' object.pk %}" class="btn btn-outline-danger rounded-pill">🗑️ Borrar</a>
+    <a href="{% url 'ingredientes_list' %}" class="btn btn-outline-bajon">← Volver</a>
+  </div>
+</div>
+{% endblock %}

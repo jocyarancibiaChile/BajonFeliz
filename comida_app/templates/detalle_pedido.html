@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Pedido #{{ object.pk }} — El Bajón Feliz{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+  <h2 class="seccion-titulo mb-0">🧾 Pedido #{{ object.pk }}</h2>
+  <span class="text-muted fw-bold">{{ object.created_at|date:"d/m/Y H:i" }} hrs</span>
+</div>
+
+{% if object.confirmado %}
+<div class="alert alert-success rounded-4 fw-bold text-center fs-5 mb-4">
+  ✅ ¡Pedido confirmado y pagado! Pronto te contactamos po' 🚀
+</div>
+{% endif %}
+
+<div class="row g-4">
+
+  <!-- DATOS DEL CLIENTE -->
+  <div class="col-md-4">
+    <div class="card border-0 rounded-4 shadow-sm h-100"
+         style="border-left: 5px solid var(--amarillo) !important;">
+      <div class="card-body p-4">
+        <h5 style="font-family:'Bangers',cursive; font-size:1.5rem; color:var(--rojo);">
+          👤 Datos del Cliente
+        </h5>
+        {% if object.cliente %}
+          <ul class="list-unstyled mt-3">
+            <li class="mb-2"><strong>Nombre:</strong> {{ object.cliente.nombre }}</li>
+            <li class="mb-2"><strong>Teléfono:</strong> {{ object.cliente.telefono }}</li>
+            <li class="mb-2"><strong>Email:</strong> {{ object.cliente.email }}</li>
+            <li class="mb-2"><strong>Dirección:</strong> {{ object.cliente.direccion }}</li>
+          </ul>
+        {% else %}
+          <p class="text-muted mt-3">Sin datos de cliente</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ÍTEMS DEL PEDIDO -->
+  <div class="col-md-8">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <h5 style="font-family:'Bangers',cursive; font-size:1.5rem; color:var(--rojo);">
+        🥪 Ítems del Pedido
+      </h5>
+      {% if not object.confirmado %}
+      <div class="d-flex gap-2">
+        <a href="{% url 'pedido_detalle_create' object.pk %}" class="btn btn-bajon btn-sm">
+          + Sandwich de la Casa
+        </a>
+        <a href="{% url 'sandwich_personalizado' %}" class="btn btn-outline-bajon btn-sm">
+          🎨 Armar mi Sandwich
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if object.items.all %}
+    <div class="table-responsive">
+      <table class="table table-hover bg-white rounded-4 overflow-hidden shadow-sm align-middle">
+        <thead style="background:var(--oscuro); color:#fff;">
+          <tr>
+            <th>Sandwich</th>
+            <th>Cant.</th>
+            <th>Ingredientes / Extras</th>
+            <th>Obs.</th>
+            <th>Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in object.items.all %}
+          <tr>
+            <td class="fw-bold">
+              {% if item.sandwich %}
+                {{ item.sandwich.nombre }}
+                <span class="badge rounded-pill ms-1"
+                      style="background:var(--verde); font-size:.7rem">De la Casa</span>
+              {% else %}
+                Sandwich Personalizado
+                <span class="badge rounded-pill ms-1"
+                      style="background:#7c3aed; font-size:.7rem">Custom</span>
+              {% endif %}
+            </td>
+            <td>{{ item.cantidad }}</td>
+            <td>
+              {% if item.sandwich %}
+                {% for e in item.extras.all %}
+                  <span class="badge rounded-pill"
+                        style="background:var(--amarillo);color:var(--oscuro)">{{ e.nombre }}</span>
+                {% empty %} — {% endfor %}
+              {% else %}
+                {% if item.pan %}
+                  <span class="badge rounded-pill bg-secondary">🍞 {{ item.pan.nombre }}</span>
+                {% endif %}
+                {% if item.proteina %}
+                  <span class="badge rounded-pill bg-secondary">🥩 {{ item.proteina.nombre }}</span>
+                {% endif %}
+                {% for v in item.vegetales.all %}
+                  <span class="badge rounded-pill bg-secondary">🥬 {{ v.nombre }}</span>
+                {% endfor %}
+                {% for s in item.salsas.all %}
+                  <span class="badge rounded-pill bg-secondary">🥫 {{ s.nombre }}</span>
+                {% endfor %}
+                {% if item.queso %}
+                  <span class="badge rounded-pill bg-secondary">🧀 {{ item.queso.nombre }}</span>
+                {% endif %}
+              {% endif %}
+            </td>p
+            <td>{{ item.observacion|default:"—" }}</td>
+            <td class="fw-bold" style="color:var(--verde)">${{ item.total_por_fila }}</td>
+            <td>
+              {% if not item.sandwich and not object.confirmado %}
+              <div class="d-flex gap-1">
+                <a href="{% url 'pedido_detalle_update' object.pk item.pk %}"
+                   class="btn btn-sm btn-outline-bajon">✏️</a>
+                <a href="{% url 'pedido_detalle_delete' object.pk item.pk %}"
+                   class="btn btn-sm btn-outline-danger rounded-pill">🗑️</a>
+              </div>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot style="background:#f8f9fa;">
+          <tr>
+            <td colspan="4" class="text-end fw-bold fs-5">TOTAL DEL PEDIDO:</td>
+            <td class="fw-bold fs-4" style="color:var(--verde)">${{ object.total }}</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- BOTÓN PAGAR -->
+    {% if not object.confirmado %}
+    <div class="text-end mt-3">
+      <a href="{% url 'pedido_confirmar' object.pk %}" class="btn btn-lg btn-success rounded-pill px-5 py-3 fw-bold shadow">
+        💳 Pagar ${{ object.total }} →
+      </a>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-5 bg-white rounded-4 shadow-sm">
+      <p class="fs-4">😅 Este pedido está vacío todavía po'</p>
+      <p class="text-muted">Agrega sandwiches de la casa o arma el tuyo</p>
+    </div>
+    {% endif %}
+
+    {% if not object.confirmado %}
+    <div class="d-flex gap-3 mt-3">
+      <a href="{% url 'pedido_delete' object.pk %}"
+         class="btn btn-outline-danger rounded-pill">🗑️ Cancelar pedido</a>
+      <a href="{% url 'index' %}" class="btn btn-outline-bajon">← Volver al inicio</a>
+    </div>
+    {% else %}
+    <div class="text-center mt-3">
+      <a href="{% url 'index' %}" class="btn btn-bajon btn-lg">← Volver al inicio</a>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

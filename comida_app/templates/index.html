@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+{% block title %}El Bajón Feliz 🥪 — Inicio{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── RESEÑAS ── */
+  .review-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 4px 18px rgba(0,0,0,.08);
+    height: 100%;
+    position: relative;
+    transition: transform .25s, box-shadow .25s;
+  }
+  .review-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 30px rgba(0,0,0,.13);
+  }
+  .review-card::before {
+    content: '"';
+    font-family: 'Bangers', cursive;
+    font-size: 5rem;
+    color: var(--amarillo);
+    position: absolute;
+    top: -10px; left: 20px;
+    line-height: 1;
+    opacity: .4;
+  }
+  .estrellas { color: #f39c12; font-size: 1.2rem; letter-spacing: 2px; }
+  .review-autor {
+    display: flex; align-items: center; gap: 12px; margin-top: 16px;
+  }
+  .review-avatar {
+    width: 46px; height: 46px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; font-weight: 900; color: #fff;
+    flex-shrink: 0;
+  }
+  .review-nombre { font-weight: 900; font-size: 1rem; }
+  .review-fecha { font-size: .8rem; color: #aaa; }
+
+  /* ── CONTADOR STATS ── */
+  .stats-bar {
+    background: linear-gradient(135deg, var(--oscuro), #0f3460);
+    border-radius: 18px;
+    padding: 40px;
+    color: #fff;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Bangers', cursive;
+    font-size: 3rem;
+    color: var(--amarillo);
+    letter-spacing: 2px;
+    display: block;
+  }
+  .stat-label { font-size: .9rem; color: #aaa; font-weight: 700; }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="hero-banner">
+  <div class="container">
+    <p class="hero-title">EL BAJÓN FELIZ</p>
+    <p class="hero-sub">¡Los mejores sanguchitos del barrio, al tiro y con todo el amor! 🤤</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap mt-4">
+      <a href="{% url 'sandwiches_list' %}" class="hero-cta">🥪 Ver Menú</a>
+      <a href="{% url 'sandwich_personalizado' %}" class="hero-cta" style="background:var(--verde)">
+        🎨 Personaliza aquí
+      </a>
+      <a href="{% url 'pedido_create' %}" class="hero-cta" style="background:#7c3aed">
+        🛒 Pedir ahora
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<!-- TARJETAS DE PROPUESTA -->
+<div class="row g-4 mb-5">
+  <div class="col-md-6">
+    <div class="rounded-4 p-4 h-100 text-white d-flex flex-column justify-content-between"
+         style="background: linear-gradient(135deg, var(--oscuro), #0f3460);">
+      <div>
+        <h3 style="font-family:'Bangers',cursive; font-size:2rem; color:var(--amarillo);">
+          🏠 Sandwiches de la Casa
+        </h3>
+        <p class="mb-0">Recetas clásicas con ingredientes seleccionados. ¡Ya están listos, solo elige el tuyo!</p>
+      </div>
+      <a href="{% url 'sandwiches_list' %}" class="btn btn-bajon mt-3 align-self-start">Ver menú →</a>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="rounded-4 p-4 h-100 text-white d-flex flex-column justify-content-between"
+         style="background: linear-gradient(135deg, #7c3aed, var(--rojo));">
+      <div>
+        <h3 style="font-family:'Bangers',cursive; font-size:2rem; color:var(--amarillo);">
+          🎨 Arma el Tuyo
+        </h3>
+        <p class="mb-0">¿Tienes el bajón pero con estilo? Elige tu pan, proteína, vegetales y salsas al tiro.</p>
+      </div>
+      <a href="{% url 'sandwich_personalizado' %}" class="btn mt-3 align-self-start"
+         style="background:var(--amarillo); color:var(--oscuro); font-weight:900; border-radius:50px; padding:8px 24px;">
+        Personalizar →
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- TÍTULO SECCIÓN -->
+<div class="text-center mb-2">
+  <h2 class="seccion-titulo">🥪 Sandwiches de la Casa</h2>
+</div>
+<p class="text-center text-muted mb-3 fw-bold">Hechos al momento, con ingredientes frescos y harto cariño ❤️</p>
+
+<!-- BANNER COMBO -->
+<div class="combo-banner mb-4">
+  <span>🍟🥤</span>
+  ¡TODOS nuestros sandwiches de la casa incluyen <strong>papas fritas</strong> y una <strong>bebida o jugo a elección</strong>!
+  <span>🥤🍟</span>
+</div>
+
+<!-- GRILLA SANDWICHES DE LA CASA -->
+<div class="row g-4">
+  {% for sandwich in sandwiches %}
+    {% if sandwich.tipo == "CASA" %}
+    <div class="col-6 col-md-3">
+      <div class="card card-sandwich h-100 position-relative">
+        {% if forloop.first %}
+          <span class="badge-oferta">⭐ Oferta</span>
+        {% endif %}
+        {% if sandwich.imagen %}
+          <img src="{{ sandwich.imagen.url }}" class="card-img-top" alt="{{ sandwich.nombre }}"/>
+        {% else %}
+          <img src="https://via.placeholder.com/400x300?text={{ sandwich.nombre }}"
+               class="card-img-top" alt="{{ sandwich.nombre }}"/>
+        {% endif %}
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title">{{ sandwich.nombre }}</h5>
+          <p class="precio mb-1">${{ sandwich.precio_base }}</p>
+          <p class="text-muted small mb-1">
+            {% for ing in sandwich.ingredientes.all %}
+              {{ ing.nombre }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          </p>
+          <p class="small mb-3" style="color:var(--verde); font-weight:700;">
+            🍟 + 🥤 incluidos
+          </p>
+          <a href="{% url 'pedido_create' %}" class="btn btn-bajon mt-auto w-100">
+            🛒 ¡Lo quiero!
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  {% empty %}
+  <div class="col-12 text-center py-5">
+    <p class="fs-4">😢 Aún no hay sandwiches en el menú.</p>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     ESTADÍSTICAS
+════════════════════════════════════════════════ -->
+<div class="stats-bar my-5">
+  <div class="row g-4 justify-content-center">
+    <div class="col-6 col-md-3">
+      <span class="stat-num">+2.400</span>
+      <span class="stat-label">🥪 Sandwiches vendidos</span>
+    </div>
+    <div class="col-6 col-md-3">
+      <span class="stat-num">4.9 ★</span>
+      <span class="stat-label">⭐ Puntuación promedio</span>
+    </div>
+    <div class="col-6 col-md-3">
+      <span class="stat-num">+800</span>
+      <span class="stat-label">😋 Clientes felices</span>
+    </div>
+    <div class="col-6 col-md-3">
+      <span class="stat-num">20 min</span>
+      <span class="stat-label">🚴 Tiempo de entrega</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     RESEÑAS DE CLIENTES
+════════════════════════════════════════════════ -->
+<div class="text-center mb-4">
+  <h2 class="seccion-titulo">💬 Lo que dicen nuestros clientes</h2>
+</div>
+<p class="text-center text-muted mb-5 fw-bold">¡La gente habla sola po'! Mira lo que dicen de nosotros 😄</p>
+
+<div class="row g-4 mb-5">
+
+  <!-- Reseña 1 -->
+  <div class="col-md-4">
+    <div class="review-card">
+      <div class="estrellas">★★★★★</div>
+      <p class="mt-3 mb-0" style="font-size:1rem; line-height:1.6;">
+        "El mejor sanguchito que he comido en mi vida. Me llegó caliente, con todas las papitas y el jugo helado. ¡Volvería mil veces más!"
+      </p>
+      <div class="review-autor">
+        <div class="review-avatar" style="background: var(--rojo);">C</div>
+        <div>
+          <div class="review-nombre">Camila R.</div>
+          <div class="review-fecha">Santiago Centro · hace 2 días</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reseña 2 -->
+  <div class="col-md-4">
+    <div class="review-card">
+      <div class="estrellas">★★★★★</div>
+      <p class="mt-3 mb-0" style="font-size:1rem; line-height:1.6;">
+        "Armé mi propio sandwich con lo que quería y quedó increíble. La combinación de ingredientes es top, y el precio muy conveniente."
+      </p>
+      <div class="review-autor">
+        <div class="review-avatar" style="background: #7c3aed;">M</div>
+        <div>
+          <div class="review-nombre">Matías F.</div>
+          <div class="review-fecha">Providencia · hace 5 días</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reseña 3 -->
+  <div class="col-md-4">
+    <div class="review-card">
+      <div class="estrellas">★★★★★</div>
+      <p class="mt-3 mb-0" style="font-size:1rem; line-height:1.6;">
+        "Rápido, rico y llega completo con papas y bebida. ¡Qué más se puede pedir! Ya lo recomendé a toda mi oficina y todos quedaron felices."
+      </p>
+      <div class="review-autor">
+        <div class="review-avatar" style="background: var(--verde);">V</div>
+        <div>
+          <div class="review-nombre">Valentina S.</div>
+          <div class="review-fecha">Las Condes · hace 1 semana</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reseña 4 -->
+  <div class="col-md-4">
+    <div class="review-card">
+      <div class="estrellas">★★★★☆</div>
+      <p class="mt-3 mb-0" style="font-size:1rem; line-height:1.6;">
+        "Muy bueno el sanguche de la casa, la salsa especial es un 10. Le pongo 4 estrellas solo porque quiero que abran más tarde los fines de semana 😂"
+      </p>
+      <div class="review-autor">
+        <div class="review-avatar" style="background: #e67e22;">J</div>
+        <div>
+          <div class="review-nombre">Jorge M.</div>
+          <div class="review-fecha">Ñuñoa · hace 2 semanas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reseña 5 -->
+  <div class="col-md-4">
+    <div class="review-card">
+      <div class="estrellas">★★★★★</div>
+      <p class="mt-3 mb-0" style="font-size:1rem; line-height:1.6;">
+        "Pedí para toda la familia y todos quedaron felices. Los chicos armaron sus propios sandwiches y fue toda una experiencia. ¡Bacán el servicio!"
+      </p>
+      <div class="review-autor">
+        <div class="review-avatar" style="background: #16a085;">A</div>
+        <div>
+          <div class="review-nombre">Ana P.</div>
+          <div class="review-fecha">Maipú · hace 3 semanas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reseña 6 -->
+  <div class="col-md-4">
+    <div class="review-card">
+      <div class="estrellas">★★★★★</div>
+      <p class="mt-3 mb-0" style="font-size:1rem; line-height:1.6;">
+        "Llegué con el bajón total a las 11 de la noche y me salvaron la vida. El pollo con palta es una obra de arte, lo juro. ¡100% recomendado!"
+      </p>
+      <div class="review-autor">
+        <div class="review-avatar" style="background: var(--rojo);">D</div>
+        <div>
+          <div class="review-nombre">Diego T.</div>
+          <div class="review-fecha">Vitacura · hace 1 mes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BANNER CTA PERSONALIZADO -->
+<div class="text-center mt-2 py-5 rounded-4"
+     style="background: linear-gradient(135deg, #7c3aed, var(--rojo)); color:#fff;">
+  <h3 style="font-family:'Bangers',cursive; font-size:2.5rem; color:var(--amarillo);">
+    ¿Tienes el bajón con estilo propio? 😤
+  </h3>
+  <p class="fs-5 mb-4">
+    <strong>Arma tu sandwich desde cero</strong> — elige el pan, la proteína, los vegetales y las salsas que más te gustan.
+  </p>
+  <a href="{% url 'sandwich_personalizado' %}" class="hero-cta" style="background:var(--amarillo); color:var(--oscuro);">
+    🎨 ¡Personalizar al tiro!
+  </a>
+</div>
+
+{% endblock %}

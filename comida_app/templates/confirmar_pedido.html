@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Confirmar Pedido #{{ object.pk }} — El Bajón Feliz{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="form-card">
+
+      <div class="text-center mb-4">
+        <p style="font-size:3.5rem">🧾</p>
+        <h2 class="seccion-titulo">Resumen Final</h2>
+        <p class="text-muted fw-bold">Revisa tu pedido antes de confirmar po' 👀</p>
+      </div>
+
+      <!-- DATOS DEL CLIENTE -->
+      <div class="rounded-3 p-3 mb-4" style="background:#f8f9fa; border-left:4px solid var(--amarillo);">
+        <h6 class="fw-bold mb-2">👤 Datos de envío</h6>
+        {% if object.cliente %}
+          <p class="mb-1"><strong>Nombre:</strong> {{ object.cliente.nombre }}</p>
+          <p class="mb-1"><strong>Teléfono:</strong> {{ object.cliente.telefono }}</p>
+          <p class="mb-1"><strong>Email:</strong> {{ object.cliente.email }}</p>
+          <p class="mb-0"><strong>Dirección:</strong> {{ object.cliente.direccion }}</p>
+        {% endif %}
+      </div>
+
+      <!-- ÍTEMS -->
+      <h6 class="fw-bold mb-3">🥪 Tu pedido</h6>
+      <table class="table align-middle mb-4">
+        <thead style="background:var(--oscuro); color:#fff;">
+          <tr>
+            <th>Sandwich</th>
+            <th>Cant.</th>
+            <th class="text-end">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in object.items.all %}
+          <tr>
+            <td>
+              {% if item.sandwich %}
+                <strong>{{ item.sandwich.nombre }}</strong>
+                <br>
+                {% for e in item.extras.all %}
+                  <small class="text-muted">+ {{ e.nombre }}</small><br>
+                {% endfor %}
+              {% else %}
+                <strong>Sandwich Personalizado</strong><br>
+                {% if item.pan %}<small class="text-muted">🍞 {{ item.pan.nombre }}</small><br>{% endif %}
+                {% if item.proteina %}<small class="text-muted">🥩 {{ item.proteina.nombre }}</small><br>{% endif %}
+                {% for v in item.vegetales.all %}<small class="text-muted">🥬 {{ v.nombre }}</small><br>{% endfor %}
+                {% for s in item.salsas.all %}<small class="text-muted">🥫 {{ s.nombre }}</small><br>{% endfor %}
+              {% endif %}
+              {% if item.observacion %}
+                <small class="text-muted fst-italic">📝 {{ item.observacion }}</small>
+              {% endif %}
+            </td>
+            <td>{{ item.cantidad }}</td>
+            <td class="text-end fw-bold" style="color:var(--verde)">${{ item.total_por_fila }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot style="background:#f8f9fa;">
+          <tr>
+            <td colspan="2" class="text-end fw-bold fs-5">TOTAL:</td>
+            <td class="text-end fw-bold fs-4" style="color:var(--verde)">${{ object.total }}</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <!-- COMBO INCLUIDO -->
+      <div class="combo-banner mb-4" style="border-radius:12px;">
+        🍟 + 🥤 <strong>papas fritas y bebida o jugo</strong> incluidos en cada sandwich de la casa (Promoción no válida para sandwiches personalizados)
+      </div>
+
+      <!-- BOTONES -->
+      <form method="post" action="{% url 'pedido_confirmar' object.pk %}">
+        {% csrf_token %}
+        <div class="d-grid gap-3">
+          <button type="submit" class="btn btn-success btn-lg py-3 fw-bold rounded-pill shadow">
+            ✅ ¡Confirmar y Pagar ${{ object.total }}!
+          </button>
+          <a href="{% url 'pedido_detalle' object.pk %}" class="btn btn-outline-bajon">
+            ← Volver a editar el pedido
+          </a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
